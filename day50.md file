@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Defend Your Experience — Deposition Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#141310;
+  --paper:#EDEAE0;
+  --paper-dim:#DAD6C8;
+  --panel:#1B1A15;
+  --panel-2:#221F19;
+  --brass:#C98A3D;
+  --brass-dim:#8a6329;
+  --cold:#3E5C76;
+  --flag-red:#B8493C;
+  --flag-green:#4C7A5E;
+  --flag-amber:#C98A3D;
+  --line: rgba(237,234,224,0.14);
+  --shadow: 0 20px 60px rgba(0,0,0,0.5);
+  --radius: 2px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(ellipse at top left, rgba(62,92,118,0.08), transparent 55%),
+    radial-gradient(ellipse at bottom right, rgba(201,138,61,0.06), transparent 55%),
+    var(--ink);
+  color:var(--paper);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--brass);color:var(--ink);}
+.mono{font-family:'IBM Plex Mono',monospace;}
+.display{font-family:'Fraunces',serif;}
+
+/* focus visibility */
+button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
+  outline:2px solid var(--brass); outline-offset:2px;
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+}
+
+.app{max-width:980px;margin:0 auto;padding:32px 20px 100px;}
+
+/* ---------- header / case bar ---------- */
+.casebar{
+  display:flex;justify-content:space-between;align-items:baseline;
+  border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:36px;
+}
+.casebar .title{font-family:'Fraunces',serif;font-weight:600;font-size:22px;letter-spacing:0.2px;}
+.casebar .title span{color:var(--brass);}
+.casebar .subtitle{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--paper-dim);letter-spacing:1.5px;text-transform:uppercase;}
+
+/* ---------- empty state / upload ---------- */
+.stage{display:none;}
+.stage.active{display:block;animation:fadein .5s ease both;}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.file-well{
+  border:1px dashed var(--brass-dim);
+  border-radius:var(--radius);
+  padding:56px 28px;
+  text-align:center;
+  background:var(--panel);
+  transition:border-color .2s, background .2s;
+  cursor:pointer;
+}
+.file-well.drag{border-color:var(--brass);background:var(--panel-2);}
+.file-well h2{font-family:'Fraunces',serif;font-weight:600;font-size:26px;margin:0 0 10px;}
+.file-well p{color:var(--paper-dim);font-size:14px;line-height:1.6;margin:0 0 22px;max-width:440px;margin-inline:auto;}
+.file-well input[type=file]{display:none;}
+.btn{
+  font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:1px;text-transform:uppercase;
+  background:transparent;border:1px solid var(--brass);color:var(--brass);
+  padding:12px 22px;border-radius:var(--radius);cursor:pointer;transition:all .18s;
+}
+.btn:hover{background:var(--brass);color:var(--ink);}
+.btn.primary{background:var(--brass);color:var(--ink);}
+.btn.primary:hover{background:#dda157;}
+.btn.ghost{border-color:var(--line);color:var(--paper-dim);}
+.btn.ghost:hover{border-color:var(--paper-dim);color:var(--paper);background:transparent;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+
+.or-paste{margin-top:18px;}
+.or-paste summary{cursor:pointer;font-size:12px;color:var(--paper-dim);font-family:'IBM Plex Mono',monospace;letter-spacing:0.5px;}
+.or-paste textarea{
+  width:100%;margin-top:12px;background:var(--panel-2);border:1px solid var(--line);color:var(--paper);
+  border-radius:var(--radius);padding:14px;font-family:'IBM Plex Mono',monospace;font-size:13px;min-height:120px;resize:vertical;
+}
+
+.history-strip{margin-top:28px;}
+.history-strip h3{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--paper-dim);font-family:'IBM Plex Mono',monospace;margin-bottom:10px;}
+.history-item{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:8px;cursor:pointer;
+  transition:border-color .15s;background:var(--panel);
+}
+.history-item:hover{border-color:var(--brass-dim);}
+.history-item .name{font-size:13px;}
+.history-item .meta{font-size:11px;color:var(--paper-dim);font-family:'IBM Plex Mono',monospace;}
+
+/* ---------- loading ---------- */
+.loading-block{text-align:center;padding:80px 20px;}
+.gavel{width:46px;height:46px;margin:0 auto 22px;border:2px solid var(--brass);border-top-color:transparent;border-radius:50%;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-block p{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--paper-dim);}
+
+/* ---------- exhibit review (claims extracted) ---------- */
+.exhibit-list{display:flex;flex-direction:column;gap:10px;margin:22px 0 30px;}
+.exhibit{
+  border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;background:var(--panel);
+  display:flex;gap:14px;align-items:flex-start;
+}
+.exhibit .tag{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--brass);white-space:nowrap;padding-top:2px;}
+.exhibit .claim{font-size:14.5px;line-height:1.55;}
+.exhibit .claim .flagword{color:var(--flag-amber);}
+
+/* ---------- interview room ---------- */
+.room{display:grid;grid-template-columns:1fr 260px;gap:26px;}
+@media (max-width:760px){.room{grid-template-columns:1fr;}}
+
+.transcript{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:22px;min-height:420px;display:flex;flex-direction:column;}
+.turns{flex:1;overflow-y:auto;max-height:52vh;padding-right:6px;}
+.turn{margin-bottom:20px;}
+.turn .who{font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px;}
+.turn.examiner .who{color:var(--cold);}
+.turn.user .who{color:var(--brass);}
+.turn .msg{font-size:14.5px;line-height:1.6;white-space:pre-wrap;}
+.turn.examiner .msg{font-family:'Fraunces',serif;font-style:italic;font-weight:500;font-size:16.5px;}
+.exhibit-ref{display:inline-block;margin-top:6px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--paper-dim);border:1px solid var(--line);padding:2px 7px;border-radius:20px;}
+
+.answer-box{margin-top:16px;border-top:1px solid var(--line);padding-top:16px;}
+.answer-box textarea{
+  width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--paper);
+  border-radius:var(--radius);padding:12px;font-family:'Inter',sans-serif;font-size:14px;min-height:90px;resize:vertical;
+}
+.answer-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px;}
+.hint{font-size:11px;color:var(--paper-dim);font-family:'IBM Plex Mono',monospace;}
+
+/* sidebar */
+.sidebar{display:flex;flex-direction:column;gap:16px;}
+.panel-card{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:16px 18px;}
+.panel-card h4{margin:0 0 12px;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--paper-dim);font-family:'IBM Plex Mono',monospace;}
+.needle-wrap{position:relative;height:70px;}
+.confidence-item{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;padding:7px 0;border-bottom:1px solid var(--line);}
+.confidence-item:last-child{border-bottom:none;}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:8px;}
+.dot.green{background:var(--flag-green);}
+.dot.amber{background:var(--flag-amber);}
+.dot.red{background:var(--flag-red);}
+.dot.grey{background:var(--paper-dim);opacity:.5;}
+.progress-track{height:5px;background:var(--panel-2);border-radius:4px;overflow:hidden;margin-top:8px;}
+.progress-fill{height:100%;background:var(--brass);transition:width .4s ease;}
+
+/* ---------- report ---------- */
+.report-hero{text-align:center;padding:20px 0 40px;border-bottom:1px solid var(--line);margin-bottom:32px;}
+.report-hero .score{font-family:'Fraunces',serif;font-weight:700;font-size:68px;line-height:1;color:var(--brass);}
+.report-hero .score-label{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--paper-dim);margin-top:8px;}
+.report-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:30px;}
+@media (max-width:700px){.report-grid{grid-template-columns:1fr;}}
+.report-col h4{font-size:12px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+.report-col.well h4{color:var(--flag-green);}
+.report-col.shaky h4{color:var(--flag-amber);}
+.report-col.weak h4{color:var(--flag-red);}
+.report-claim{border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;font-size:13px;line-height:1.5;background:var(--panel);}
+.report-claim .why{font-size:12px;color:var(--paper-dim);margin-top:6px;}
+.action-list{list-style:none;padding:0;margin:0;}
+.action-list li{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.55;}
+.action-list li:last-child{border-bottom:none;}
+.action-list .n{font-family:'IBM Plex Mono',monospace;color:var(--brass);margin-right:8px;}
+
+.top-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px;}
+
+.toast{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+  background:var(--panel-2);border:1px solid var(--brass-dim);color:var(--paper);
+  padding:12px 18px;border-radius:var(--radius);font-size:13px;font-family:'IBM Plex Mono',monospace;
+  z-index:999;opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-4px);}
+
+.err-banner{
+  border:1px solid var(--flag-red);background:rgba(184,73,60,0.1);color:#e6b3ac;
+  padding:12px 16px;border-radius:var(--radius);font-size:13px;margin-bottom:16px;display:none;
+}
+.err-banner.show{display:block;}
+
+a{color:var(--brass);}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="casebar">
+    <div>
+      <div class="title">Defend Your <span>Experience</span></div>
+      <div class="subtitle">Deposition Room — MAANG Track</div>
+    </div>
+    <div id="caseId" class="mono" style="font-size:11px;color:var(--paper-dim);"></div>
+  </div>
+
+  <!-- STAGE 0: UPLOAD -->
+  <div class="stage active" id="stage-upload">
+    <div class="file-well" id="dropZone">
+      <h2>Every claim on that resume is a promise.</h2>
+      <p>Upload it and this becomes a deposition room. I extract each claim you've made about yourself and cross-examine you on it — mixed panel style, calibrated for a fresher/campus-level interview — until I know which ones actually hold up.</p>
+      <button class="btn primary" id="pickFileBtn" type="button">Upload resume (PDF)</button>
+      <input type="file" id="fileInput" accept=".pdf">
+      <div class="or-paste">
+        <details>
+          <summary>Or paste text instead</summary>
+          <textarea id="pasteArea" placeholder="Paste your resume, LinkedIn 'About' section, or project description here..."></textarea>
+          <div style="margin-top:10px;text-align:right;">
+            <button class="btn" id="pasteSubmitBtn" type="button">Submit for cross-examination</button>
+          </div>
+        </details>
+      </div>
+    </div>
+    <div class="history-strip" id="historyStrip" style="display:none;">
+      <h3>Past sessions</h3>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <!-- STAGE 1: EXTRACTING -->
+  <div class="stage" id="stage-extracting">
+    <div class="loading-block">
+      <div class="gavel"></div>
+      <p id="extractingMsg">Reading the exhibit...</p>
+    </div>
+  </div>
+
+  <!-- STAGE 2: EXHIBIT REVIEW -->
+  <div class="stage" id="stage-review">
+    <div class="err-banner" id="reviewErr"></div>
+    <h2 class="display" style="font-weight:600;font-size:24px;margin-bottom:6px;">Exhibits entered into record</h2>
+    <p style="color:var(--paper-dim);font-size:14px;margin-bottom:6px;">These are the claims I pulled from your document. Every one of these will be cross-examined. Nothing here is added or assumed beyond what you wrote.</p>
+    <div class="exhibit-list" id="exhibitList"></div>
+    <div class="top-actions">
+      <button class="btn primary" id="beginInterviewBtn">Begin cross-examination</button>
+      <button class="btn ghost" id="backToUploadBtn">Start over</button>
+    </div>
+  </div>
+
+  <!-- STAGE 3: INTERVIEW ROOM -->
+  <div class="stage" id="stage-interview">
+    <div class="err-banner" id="interviewErr"></div>
+    <div class="room">
+      <div class="transcript">
+        <div class="turns" id="turns"></div>
+        <div class="answer-box">
+          <textarea id="answerInput" placeholder="Answer as you would in the real interview..."></textarea>
+          <div class="answer-row">
+            <span class="hint">Be specific — vague answers get flagged.</span>
+            <div style="display:flex;gap:8px;">
+              <button class="btn ghost" id="endInterviewBtn">End & get report</button>
+              <button class="btn primary" id="submitAnswerBtn">Submit answer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sidebar">
+        <div class="panel-card">
+          <h4>Progress</h4>
+          <div id="progressText" class="mono" style="font-size:13px;">0 / 0 exhibits touched</div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%;"></div></div>
+        </div>
+        <div class="panel-card">
+          <h4>Confidence by exhibit</h4>
+          <div id="confidenceList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 4: REPORT -->
+  <div class="stage" id="stage-report">
+    <div class="report-hero">
+      <div class="score" id="reportScore">--</div>
+      <div class="score-label">Overall Defense Score</div>
+    </div>
+    <div class="report-grid">
+      <div class="report-col well">
+        <h4>Well defended</h4>
+        <div id="colWell"></div>
+      </div>
+      <div class="report-col shaky">
+        <h4>Shaky</h4>
+        <div id="colShaky"></div>
+      </div>
+      <div class="report-col weak">
+        <h4>Not defended</h4>
+        <div id="colWeak"></div>
+      </div>
+    </div>
+    <h3 class="display" style="font-weight:600;font-size:20px;margin-bottom:6px;">Before you face a real interviewer</h3>
+    <ul class="action-list" id="actionList"></ul>
+    <div class="top-actions">
+      <button class="btn primary" id="exportBtn">Export report (.txt)</button>
+      <button class="btn ghost" id="newSessionBtn">New session</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------------- state ----------------
+  let state = {
+    sessionId: null,
+    resumeText: "",
+    claims: [],           // [{id, tag, text}]
+    conversation: [],      // [{role:'examiner'|'user', text, exhibitId}]
+    confidence: {},        // claimId -> {label:'unaddressed'|'green'|'amber'|'red', notes:''}
+    currentClaimFocus: null,
+    turnCount: 0
+  };
+
+  const el = id => document.getElementById(id);
+  function showStage(id){
+    document.querySelectorAll('.stage').forEach(s=>s.classList.remove('active'));
+    el(id).classList.add('active');
+  }
+  function toast(msg){
+    const t = el('toast'); t.textContent = msg; t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 2600);
+  }
+  function showErr(boxId, msg){
+    const b = el(boxId); b.textContent = msg; b.classList.add('show');
+  }
+  function clearErr(boxId){
+    const b = el(boxId); b.textContent=''; b.classList.remove('show');
+  }
+
+  // ---------------- Claude API ----------------
+  async function callClaude(messages, system, retries){
+    retries = retries === undefined ? 2 : retries;
+    try{
+      const resp = await fetch("https://api.anthropic.com/v1/messages", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({
+          model:"claude-sonnet-4-6",
+          max_tokens:1000,
+          system: system,
+          messages: messages
+        })
+      });
+      if(resp.status === 429 && retries > 0){
+        await new Promise(r=>setTimeout(r, 1500));
+        return callClaude(messages, system, retries-1);
+      }
+      if(!resp.ok){
+        throw new Error("API error: " + resp.status);
+      }
+      const data = await resp.json();
+      const textBlock = (data.content||[]).find(b=>b.type==='text');
+      return textBlock ? textBlock.text : "";
+    }catch(e){
+      if(retries > 0){
+        await new Promise(r=>setTimeout(r, 1200));
+        return callClaude(messages, system, retries-1);
+      }
+      throw e;
+    }
+  }
+
+  function parseJSONLoose(text){
+    let t = text.trim();
+    t = t.replace(/^```json/i,'').replace(/^```/,'').replace(/```$/,'').trim();
+    const start = t.indexOf('{') === -1 ? t.indexOf('[') : Math.min(...[t.indexOf('{'), t.indexOf('[')].filter(i=>i>=0));
+    try{ return JSON.parse(t); }
+    catch(e){
+      // attempt to find outermost brace/bracket block
+      const firstObj = t.indexOf('{'); const firstArr = t.indexOf('[');
+      let idx = firstObj===-1 ? firstArr : (firstArr===-1? firstObj: Math.min(firstObj,firstArr));
+      if(idx>=0){
+        try{ return JSON.parse(t.slice(idx)); }catch(e2){}
+      }
+      throw e;
+    }
+  }
+
+  // ---------------- localStorage history ----------------
+  const HKEY = 'dye_sessions_v1';
+  function loadHistory(){
+    try{ return JSON.parse(localStorage.getItem(HKEY) || '[]'); }catch(e){ return []; }
+  }
+  function saveHistory(list){
+    try{ localStorage.setItem(HKEY, JSON.stringify(list)); }catch(e){}
+  }
+  function persistSession(){
+    const list = loadHistory();
+    const idx = list.findIndex(s=>s.sessionId===state.sessionId);
+    const record = {
+      sessionId: state.sessionId,
+      date: new Date().toISOString(),
+      claimCount: state.claims.length,
+      turnCount: state.turnCount,
+      state: state
+    };
+    if(idx>=0) list[idx] = record; else list.unshift(record);
+    saveHistory(list.slice(0,20));
+  }
+  function renderHistory(){
+    const list = loadHistory();
+    if(!list.length) return;
+    el('historyStrip').style.display = 'block';
+    const c = el('historyList'); c.innerHTML = '';
+    list.forEach(rec=>{
+      const d = document.createElement('div');
+      d.className = 'history-item';
+      const dt = new Date(rec.date);
+      d.innerHTML = `<span class="name">${rec.claimCount} exhibits · ${rec.turnCount} turns</span><span class="meta">${dt.toLocaleDateString()} ${dt.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</span>`;
+      d.addEventListener('click', ()=>{ resumeSession(rec.state); });
+      c.appendChild(d);
+    });
+  }
+  function resumeSession(saved){
+    state = saved;
+    el('caseId').textContent = 'CASE #' + state.sessionId;
+    renderExhibitList();
+    if(state.claims.length && state.turnCount === 0){
+      showStage('stage-review');
+    } else {
+      renderTranscript();
+      renderSidebar();
+      showStage('stage-interview');
+    }
+  }
+
+  // ---------------- Stage 0: upload ----------------
+  const dropZone = el('dropZone');
+  const fileInput = el('fileInput');
+  el('pickFileBtn').addEventListener('click', ()=> fileInput.click());
+  ['dragenter','dragover'].forEach(ev=>{
+    dropZone.addEventListener(ev, e=>{ e.preventDefault(); dropZone.classList.add('drag'); });
+  });
+  ['dragleave','drop'].forEach(ev=>{
+    dropZone.addEventListener(ev, e=>{ e.preventDefault(); dropZone.classList.remove('drag'); });
+  });
+  dropZone.addEventListener('drop', e=>{
+    const f = e.dataTransfer.files[0];
+    if(f) handleFile(f);
+  });
+  fileInput.addEventListener('change', e=>{
+    const f = e.target.files[0];
+    if(f) handleFile(f);
+  });
+  el('pasteSubmitBtn').addEventListener('click', ()=>{
+    const txt = el('pasteArea').value.trim();
+    if(!txt){ toast('Paste something first.'); return; }
+    beginExtraction({type:'text', text: txt});
+  });
+
+  function handleFile(file){
+    if(file.type !== 'application/pdf'){
+      toast('Please upload a PDF file.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      const base64 = reader.result.split(',')[1];
+      beginExtraction({type:'pdf', base64: base64});
+    };
+    reader.onerror = ()=> toast('Could not read that file.');
+    reader.readAsDataURL(file);
+  }
+
+  // ---------------- Stage 1: extraction ----------------
+  async function beginExtraction(source){
+    showStage('stage-extracting');
+    el('extractingMsg').textContent = 'Reading the exhibit...';
+    state.sessionId = Date.now().toString(36).toUpperCase();
+    el('caseId').textContent = 'CASE #' + state.sessionId;
+
+    const sys = "You are an intake clerk in a deposition room. You extract every meaningful, checkable claim a person has made about themselves in a resume or bio — for a fresher/campus-level candidate targeting MAANG/top-tech interviews. A claim is anything asserting something the candidate did, built, achieved, learned, or contributed (skills, projects, metrics, roles, responsibilities). Ignore pure formatting/contact info. Respond with ONLY a JSON array, no prose, no markdown fences. Each item: {\"tag\": \"short category like PROJECT / SKILL / METRIC / ROLE\", \"text\": \"the claim restated clearly in one sentence, quoting specifics like numbers/tech names verbatim where present\"}. Extract 6-16 claims depending on resume density. Do not invent anything not present in the source.";
+
+    let userContent;
+    if(source.type === 'pdf'){
+      userContent = [
+        { type:"document", source:{ type:"base64", media_type:"application/pdf", data: source.base64 } },
+        { type:"text", text:"Extract the claims from this resume." }
+      ];
+    } else {
+      userContent = [{ type:"text", text:"Extract the claims from this text:\n\n" + source.text }];
+    }
+
+    try{
+      const raw = await callClaude([{role:"user", content:userContent}], sys);
+      let claims;
+      try{ claims = parseJSONLoose(raw); }
+      catch(e){ throw new Error("Could not parse extracted claims."); }
+      if(!Array.isArray(claims) || claims.length === 0){
+        throw new Error("No claims could be extracted from that document.");
+      }
+      state.claims = claims.map((c,i)=>({ id:'X'+(i+1), tag:(c.tag||'CLAIM').toUpperCase(), text:c.text }));
+      state.confidence = {};
+      state.claims.forEach(c=> state.confidence[c.id] = {label:'grey', notes:''});
+      renderExhibitList();
+      persistSession();
+      showStage('stage-review');
+    }catch(e){
+      showStage('stage-review');
+      showErr('reviewErr', "Couldn't process that document: " + e.message + ". You can try again or paste text instead.");
+      el('exhibitList').innerHTML = '';
+    }
+  }
+
+  function renderExhibitList(){
+    clearErr('reviewErr');
+    const c = el('exhibitList'); c.innerHTML = '';
+    state.claims.forEach(claim=>{
+      const d = document.createElement('div');
+      d.className = 'exhibit';
+      d.innerHTML = `<span class="tag mono">${claim.id} · ${claim.tag}</span><span class="claim">${escapeHtml(claim.text)}</span>`;
+      c.appendChild(d);
+    });
+  }
+
+  function escapeHtml(s){
+    return (s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  el('beginInterviewBtn').addEventListener('click', ()=>{
+    if(!state.claims.length){ toast('No exhibits to examine yet.'); return; }
+    showStage('stage-interview');
+    if(state.conversation.length === 0){
+      askNextQuestion();
+    } else {
+      renderTranscript(); renderSidebar();
+    }
+  });
+  el('backToUploadBtn').addEventListener('click', ()=>{
+    resetAll();
+  });
+
+  function resetAll(){
+    state = {sessionId:null, resumeText:"", claims:[], conversation:[], confidence:{}, currentClaimFocus:null, turnCount:0};
+    el('exhibitList').innerHTML = '';
+    el('turns').innerHTML = '';
+    el('caseId').textContent = '';
+    el('pasteArea').value = '';
+    fileInput.value = '';
+    renderHistory();
+    showStage('stage-upload');
+  }
+
+  // ---------------- Stage 3: interview ----------------
+  function renderTranscript(){
+    const c = el('turns'); c.innerHTML = '';
+    state.conversation.forEach(turn=>{
+      const d = document.createElement('div');
+      d.className = 'turn ' + turn.role;
+      const who = turn.role === 'examiner' ? 'Panel' : 'You';
+      let refHtml = '';
+      if(turn.exhibitId){
+        const claim = state.claims.find(x=>x.id===turn.exhibitId);
+        if(claim) refHtml = `<div class="exhibit-ref">${claim.id} · ${claim.tag}</div>`;
+      }
+      d.innerHTML = `<div class="who">${who}</div><div class="msg">${escapeHtml(turn.text)}</div>${refHtml}`;
+      c.appendChild(d);
+    });
+    c.scrollTop = c.scrollHeight;
+  }
+
+  function renderSidebar(){
+    const touched = Object.values(state.confidence).filter(c=>c.label!=='grey').length;
+    el('progressText').textContent = `${touched} / ${state.claims.length} exhibits touched`;
+    el('progressFill').style.width = (state.claims.length? (touched/state.claims.length*100):0) + '%';
+    const list = el('confidenceList'); list.innerHTML = '';
+    state.claims.forEach(claim=>{
+      const conf = state.confidence[claim.id] || {label:'grey'};
+      const row = document.createElement('div');
+      row.className = 'confidence-item';
+      const labelText = {green:'Solid', amber:'Shaky', red:'Weak', grey:'Untouched'}[conf.label] || 'Untouched';
+      row.innerHTML = `<span><span class="dot ${conf.label}"></span>${claim.id}</span><span class="mono" style="font-size:11px;color:var(--paper-dim);">${labelText}</span>`;
+      list.appendChild(row);
+    });
+  }
+
+  async function askNextQuestion(){
+    clearErr('interviewErr');
+    el('submitAnswerBtn').disabled = true;
+    const loadingTurn = {role:'examiner', text:'...thinking of the next angle...', exhibitId:null};
+    state.conversation.push(loadingTurn);
+    renderTranscript();
+
+    const sys = buildExaminerSystemPrompt();
+    const historyForApi = state.conversation
+      .filter(t=> t !== loadingTurn)
+      .map(t=>({ role: t.role==='examiner' ? 'assistant':'user', content: t.text }));
+
+    let content;
+    if(historyForApi.length === 0){
+      content = [{role:"user", content:"Begin the deposition. Ask your first question."}];
+    } else {
+      content = historyForApi.concat([{role:"user", content:"Continue. Ask the next question, following the rules in your system prompt."}]);
+    }
+
+    try{
+      const raw = await callClaude(content, sys);
+      const parsed = safeParseExaminerTurn(raw);
+      state.conversation.pop(); // remove loading turn
+      state.conversation.push({role:'examiner', text: parsed.question, exhibitId: parsed.exhibitId || null});
+      state.currentClaimFocus = parsed.exhibitId || null;
+      if(parsed.assessment && parsed.assessedExhibitId){
+        state.confidence[parsed.assessedExhibitId] = {label: parsed.assessment, notes: parsed.assessmentNote || ''};
+      }
+      state.turnCount++;
+      renderTranscript(); renderSidebar(); persistSession();
+    }catch(e){
+      state.conversation.pop();
+      renderTranscript();
+      showErr('interviewErr', "The panel hit a snag generating the next question (" + e.message + "). You can try submitting again or end the session for a report on what's been covered so far.");
+    }finally{
+      el('submitAnswerBtn').disabled = false;
+    }
+  }
+
+  function buildExaminerSystemPrompt(){
+    const claimsList = state.claims.map(c=>`${c.id} [${c.tag}]: ${c.text}`).join('\n');
+    return `You are a mixed interview panel (technical + behavioral) cross-examining a fresher/campus-level candidate on the exhibits (claims) below, extracted from their own resume. Your goal is not to be cruel — it is to find out, through realistic follow-up questions, which claims are well-supported and which are vague, unverified, or exaggerated, exactly as a real MAANG interview panel would.
+
+EXHIBITS ON RECORD:
+${claimsList}
+
+RULES:
+- Ask ONE question at a time. Never ask multiple questions in one turn.
+- Alternate naturally between technical drill-down (architecture, implementation choices, trade-offs, "what would break if...") and behavioral probing (ownership, conflict, what they'd do differently) depending on the exhibit and conversation flow — mixed panel style.
+- Ground every question in a specific exhibit ID from the record, or in a specific gap/inconsistency between exhibits.
+- Build on the candidate's previous answer. If their last answer was vague, drill into the specific vague part rather than moving on.
+- Calibrate difficulty to a fresher/campus candidate: expect projects and coursework, not years of production experience — but still expect real understanding of what they built.
+- After the candidate answers a question (i.e. on every turn except the very first), silently assess the exhibit the previous question targeted: "green" (well defended - specific, consistent, shows real understanding), "amber" (shaky - partially answered, some vagueness or hedging), or "red" (weak - could not substantiate, contradicted itself, or dodged).
+- Try to touch most exhibits at least once over the course of the conversation before repeating one.
+- Keep each question under 40 words. Sound like a real interviewer, not a script — direct, curious, occasionally skeptical, never robotic or generic ("Tell me about a time..." templates are banned; be specific to their content).
+
+OUTPUT FORMAT — respond with ONLY a JSON object, no prose, no markdown fences:
+{
+  "assessedExhibitId": "<the exhibit ID the PREVIOUS question targeted, or null if this is the first question>",
+  "assessment": "<green|amber|red, or null if first question>",
+  "assessmentNote": "<one short clause on why, or null>",
+  "exhibitId": "<the exhibit ID THIS new question targets>",
+  "question": "<your question text, in character, no preamble>"
+}`;
+  }
+
+  function safeParseExaminerTurn(raw){
+    const parsed = parseJSONLoose(raw);
+    if(!parsed.question) throw new Error("Malformed response");
+    return parsed;
+  }
+
+  el('submitAnswerBtn').addEventListener('click', submitAnswer);
+  el('answerInput').addEventListener('keydown', e=>{
+    if(e.key === 'Enter' && (e.metaKey || e.ctrlKey)){ submitAnswer(); }
+  });
+
+  async function submitAnswer(){
+    const txt = el('answerInput').value.trim();
+    if(!txt){ toast('Write an answer first.'); return; }
+    state.conversation.push({role:'user', text: txt, exhibitId: state.currentClaimFocus});
+    el('answerInput').value = '';
+    renderTranscript();
+    await askNextQuestion();
+  }
+
+  el('endInterviewBtn').addEventListener('click', ()=>{
+    if(state.conversation.length < 2){ toast('Answer at least one question first.'); return; }
+    buildReport();
+  });
+
+  // ---------------- Stage 4: report ----------------
+  function buildReport(){
+    const well = [], shaky = [], weak = [], untouched = [];
+    state.claims.forEach(c=>{
+      const conf = state.confidence[c.id] || {label:'grey'};
+      if(conf.label === 'green') well.push({c,conf});
+      else if(conf.label === 'amber') shaky.push({c,conf});
+      else if(conf.label === 'red') weak.push({c,conf});
+      else untouched.push({c,conf});
+    });
+    const touchedCount = well.length + shaky.length + weak.length;
+    const score = touchedCount === 0 ? 0 : Math.round(((well.length*100 + shaky.length*55 + weak.length*15) / (touchedCount*100)) * 100);
+    el('reportScore').textContent = score;
+
+    el('colWell').innerHTML = well.length ? well.map(x=>renderReportClaim(x)).join('') : '<p style="color:var(--paper-dim);font-size:13px;">None yet.</p>';
+    el('colShaky').innerHTML = shaky.length ? shaky.map(x=>renderReportClaim(x)).join('') : '<p style="color:var(--paper-dim);font-size:13px;">None yet.</p>';
+    const weakAndUntouched = weak.concat(untouched);
+    el('colWeak').innerHTML = weakAndUntouched.length ? weakAndUntouched.map(x=>renderReportClaim(x)).join('') : '<p style="color:var(--paper-dim);font-size:13px;">None.</p>';
+
+    const actions = el('actionList'); actions.innerHTML = '';
+    let n = 1;
+    weak.concat(shaky).forEach(x=>{
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="n">${String(n).padStart(2,'0')}</span>Revisit <strong>${x.c.id}</strong> — "${escapeHtml(x.c.text)}". ${escapeHtml(x.conf.notes || 'Prepare a concrete example with specifics: numbers, decisions made, and what you\'d do differently.')}`;
+      actions.appendChild(li); n++;
+    });
+    untouched.forEach(x=>{
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="n">${String(n).padStart(2,'0')}</span><strong>${x.c.id}</strong> was never tested — "${escapeHtml(x.c.text)}". Rehearse this before the real interview; assume it will come up.`;
+      actions.appendChild(li); n++;
+    });
+    if(n===1){
+      actions.innerHTML = '<li>Every exhibit held up well. Keep this level of specificity in the real interview.</li>';
+    }
+
+    persistSession();
+    showStage('stage-report');
+  }
+
+  function renderReportClaim(x){
+    return `<div class="report-claim"><strong class="mono" style="font-size:11px;color:var(--paper-dim);">${x.c.id}</strong> — ${escapeHtml(x.c.text)}${x.conf.notes ? `<div class="why">${escapeHtml(x.conf.notes)}</div>` : ''}</div>`;
+  }
+
+  el('exportBtn').addEventListener('click', ()=>{
+    let out = `DEFEND YOUR EXPERIENCE — DEFENSE REPORT\nCase #${state.sessionId}\nDate: ${new Date().toLocaleString()}\nOverall Score: ${el('reportScore').textContent}/100\n\n`;
+    out += "== EXHIBITS ==\n";
+    state.claims.forEach(c=>{
+      const conf = state.confidence[c.id] || {label:'grey'};
+      out += `${c.id} [${c.tag}] (${conf.label.toUpperCase()}): ${c.text}\n`;
+      if(conf.notes) out += `   note: ${conf.notes}\n`;
+    });
+    out += "\n== TRANSCRIPT ==\n";
+    state.conversation.forEach(t=>{
+      out += `${t.role === 'examiner' ? 'PANEL' : 'YOU'}: ${t.text}\n`;
+    });
+    const blob = new Blob([out], {type:'text/plain'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `defense-report-${state.sessionId}.txt`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast('Report exported.');
+  });
+
+  el('newSessionBtn').addEventListener('click', resetAll);
+
+  // ---------------- init ----------------
+  renderHistory();
+})();
+</script>
+</body>
+</html>
